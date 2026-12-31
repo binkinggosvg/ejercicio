@@ -1,0 +1,17 @@
+{
+  "name": "Mi Fitness Tracker",
+  "short_name": "Fitness Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#172b4d",
+  "description": "Seguimiento privado de entrenamiento, nutrición y progreso de 12 semanas.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

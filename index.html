@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<meta name="description" content="Seguimiento personal de entrenamiento, nutrición y progreso de 12 semanas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Mi Fitness Tracker</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#657086;--accent:#2367d1;--line:#e4e9f0;--green:#16865b;--red:#bd3d45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172b4d;color:white;padding:20px max(18px,calc((100% - 980px)/2));}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#d8e3f4;font-size:13px}
+main{max-width:980px;margin:auto;padding:16px;display:grid;gap:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:3px 0 7px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);padding:10px 13px;border-radius:12px;font-weight:650}
+nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.panel{display:none}.panel.active{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #15243b08}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{padding:13px;background:#f5f8fc;border-radius:12px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted)}
+label{display:grid;gap:5px;font-size:13px;color:var(--muted);margin:8px 0}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e2;border-radius:10px;background:white;color:var(--ink);font:inherit}
+button.primary,.primary{background:var(--accent);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#eef3fa;color:#1c355b;border:1px solid #d9e2ef;border-radius:10px;padding:10px 13px;font-weight:650}
+button.danger{background:#fff0f0;color:var(--red);border:1px solid #f2cccc;border-radius:10px;padding:10px 13px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+.muted{color:var(--muted);font-size:13px}.tag{display:inline-block;background:#eaf2ff;color:#2055a0;border-radius:30px;padding:4px 8px;font-size:12px;font-weight:700}
+.progress{height:10px;background:#e8edf4;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+.exercise{padding:11px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}
+.exercise strong{display:block}.exercise small{color:var(--muted)}
+.checkline{display:flex;align-items:center;gap:9px;margin-top:8px}.checkline input{width:auto}
+canvas{width:100%;height:190px;background:#fbfcfe;border:1px solid var(--line);border-radius:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:760px){main{padding:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+<header><h1>Mi Fitness Tracker</h1><p>12 semanas · fuerza · elíptica · nutrición · progreso privado</p></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="inicio">Resumen</button><button data-tab="plan">Plan 12 semanas</button><button data-tab="entreno">Entrenamiento</button><button data-tab="nutri">Nutrición</button><button data-tab="medidas">Peso y medidas</button><button data-tab="datos">Datos y copia</button>
+</nav>
+<section id="inicio" class="panel active">
+<div class="card"><h2>Tu objetivo</h2><div class="grid">
+<div class="stat"><small>Peso inicial</small><b id="startWeight">75 kg</b></div>
+<div class="stat"><small>Meta nutricional</small><b>2.150 kcal</b></div>
+<div class="stat"><small>Proteína diaria</small><b>135 g</b></div>
+<div class="stat"><small>Semana actual</small><b id="weekNow">1 / 12</b></div></div>
+<p class="muted">Referencia inicial: 75 kg · 170 cm · 24 años. El objetivo es recomposición corporal: reducir grasa gradualmente y ganar fuerza.</p></div>
+<div class="card"><h2>Progreso del programa</h2><div class="row"><b id="daysDone">0 días registrados</b><span class="muted" id="programPercent">0%</span></div><div class="progress"><span id="programBar"></span></div><p class="muted">Registra tus sesiones para mantener el seguimiento. No necesitas completar todos los días a la perfección.</p></div>
+<div class="two"><div class="card"><h2>Hoy: objetivo nutricional</h2><div class="grid"><div class="stat"><small>Calorías</small><b>2.150</b></div><div class="stat"><small>Proteína</small><b>135 g</b></div><div class="stat"><small>Grasas</small><b>65 g</b></div><div class="stat"><small>Carbohidratos</small><b>256 g</b></div></div><p class="muted">Son objetivos iniciales estimados; ajusta según el promedio de peso, energía y rendimiento después de 2–3 semanas.</p></div>
+<div class="card"><h2>Tu primer objetivo de dominada</h2><p>Progresar desde cero dominadas hacia una repetición estricta, sin forzar los hombros.</p><div class="tag">Meta de proceso, no fecha límite</div><p class="muted">Registra suspensiones, trabajo escapular, negativas y dominadas asistidas.</p></div></div>
+</section>
+<section id="plan" class="panel">
+<div class="card"><h2>Programa de 12 semanas</h2><p class="muted">Fase 1: técnica y adaptación (1–2). Fase 2: más repeticiones (3–4). Fase 3: progresión de dificultad (5–8). Fase 4: consolidación y evaluación (9–12).</p>
+<label>Semana que estás trabajando<select id="weekSelect"></select></label><div class="row"><button class="secondary" id="prevWeek">← Anterior</button><button class="secondary" id="nextWeek">Siguiente →</button></div>
+<div id="weekInfo"></div></div>
+<div class="card"><h2>Distribución semanal</h2><table><tr><th>Día</th><th>Actividad</th></tr><tr><td>Lunes</td><td>Fuerza A</td></tr><tr><td>Martes</td><td>Elíptica 30–35 min</td></tr><tr><td>Miércoles</td><td>Fuerza B</td></tr><tr><td>Jueves</td><td>Movilidad / recuperación activa</td></tr><tr><td>Viernes</td><td>Fuerza C</td></tr><tr><td>Sábado</td><td>Elíptica 30–40 min</td></tr><tr><td>Domingo</td><td>Descanso</td></tr></table></div>
+</section>
+<section id="entreno" class="panel">
+<div class="card"><h2>Registrar entrenamiento</h2><div class="row"><label>Fecha<input type="date" id="workDate"></label><label>Sesión<select id="workType"><option>Fuerza A</option><option>Fuerza B</option><option>Fuerza C</option><option>Elíptica</option><option>Movilidad / recuperación</option></select></label></div>
+<div id="exerciseList"></div><div class="row"><label>Duración (min)<input id="workMinutes" type="number" min="0" placeholder="Ej. 35"></label><label>Esfuerzo (1–10)<input id="workEffort" type="number" min="1" max="10" placeholder="Ej. 7"></label></div><label>Notas<textarea id="workNotes" rows="2" placeholder="Cómo te sentiste, ajustes, resistencia de la elíptica..."></textarea></label><button class="primary" id="saveWorkout">Guardar sesión</button></div>
+<div class="card"><h2>Historial de sesiones</h2><div id="workHistory" class="muted">Aún no hay sesiones registradas.</div></div>
+</section>
+<section id="nutri" class="panel">
+<div class="card"><h2>Objetivos diarios iniciales</h2><div class="grid"><div class="stat"><small>Energía</small><b>2.150 kcal</b></div><div class="stat"><small>Proteína</small><b>135 g</b></div><div class="stat"><small>Grasas</small><b>65 g</b></div><div class="stat"><small>Carbohidratos</small><b>256 g</b></div></div><p class="muted">No hace falta acertar cada día. Prioriza consistencia, proteína suficiente y un déficit moderado.</p></div>
+<div class="card"><h2>Registro de alimentos</h2><div class="row"><label>Fecha<input type="date" id="foodDate"></label><label>Comida<select id="meal"><option>Desayuno</option><option>Almuerzo</option><option>Merienda</option><option>Cena</option><option>Otro</option></select></label></div><label>Alimento / preparación<input id="foodName" placeholder="Ej. arroz cocido, 180 g"></label><div class="grid"><label>Calorías<input id="foodKcal" type="number" min="0" placeholder="kcal"></label><label>Proteína (g)<input id="foodProtein" type="number" min="0" step=".1"></label><label>Grasas (g)<input id="foodFat" type="number" min="0" step=".1"></label><label>Carbohidratos (g)<input id="foodCarbs" type="number" min="0" step=".1"></label></div><button class="primary" id="saveFood">Añadir alimento</button></div>
+<div class="card"><h2>Consumo del día</h2><label>Ver fecha<input type="date" id="foodViewDate"></label><div class="grid" id="macroTotals"></div><div id="foodHistory"></div></div>
+</section>
+<section id="medidas" class="panel">
+<div class="card"><h2>Registrar peso y cintura</h2><div class="row"><label>Fecha<input type="date" id="measureDate"></label><label>Peso (kg)<input id="weight" type="number" min="30" max="300" step=".1" placeholder="75.0"></label></div><div class="row"><label>Cintura (cm)<input id="waist" type="number" min="30" max="200" step=".1" placeholder="Ej. 85"></label><label>Cuello (cm), opcional<input id="neck" type="number" min="20" max="80" step=".1"></label></div><label>Notas<textarea id="measureNotes" rows="2" placeholder="Condiciones de medición, observaciones..."></textarea></label><button class="primary" id="saveMeasure">Guardar medición</button></div>
+<div class="card"><h2>Evolución del peso</h2><canvas id="weightChart" width="900" height="300"></canvas><div id="measureHistory"></div><p class="muted">Pésate en condiciones similares y mira el promedio/tendencia semanal, no las variaciones de un solo día.</p></div>
+</section>
+<section id="datos" class="panel">
+<div class="card"><h2>Privacidad y almacenamiento</h2><p>Los datos se guardan en el almacenamiento local de este navegador (localStorage). No se envían a servidores ni necesitas crear una cuenta. Si borras los datos del navegador o desinstalas el navegador, podrías perderlos: exporta una copia periódicamente.</p><p class="muted">Para instalar como PWA, publica estos archivos en un sitio HTTPS (por ejemplo, GitHub Pages). El service worker permite abrir la app sin conexión después de la primera visita.</p></div>
+<div class="card"><h2>Copia de seguridad</h2><div class="row"><button class="primary" id="exportData">Exportar mis datos (.json)</button><label class="secondary" style="text-align:center">Importar copia JSON<input id="importFile" type="file" accept="application/json" style="padding:5px"></label></div><p class="muted">La copia incluye registros de comidas, entrenamientos y medidas.</p></div>
+<div class="card"><h2>Reiniciar</h2><p class="muted">Borra permanentemente los registros guardados en este navegador. Exporta antes si deseas conservarlos.</p><button class="danger" id="clearData">Borrar todos mis registros</button></div>
+</section>
+<footer>Mi Fitness Tracker · versión 1.0 · tus datos permanecen en tu dispositivo</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const KEY='fitnessTrackerDataV1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"workouts":[],"foods":[],"measures":[]}');
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function num(id){return Number($(id).value)||0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initDates(){['workDate','foodDate','foodViewDate','measureDate'].forEach(id=>$(id).value=today())}
+const routines={
+'Fuerza A':[['Flexiones inclinadas o normales','3 × 8–12'],['Dominadas negativas','3 × 3–5 (descenso de 3–5 s; solo si controlas el movimiento)'],['Sentadillas','3 × 12–15'],['Puente de glúteos','3 × 15'],['Plancha','2 × 20–40 s']],
+'Fuerza B':[['Zancadas hacia atrás','3 × 10 por pierna'],['Dominadas escapulares / suspensión asistida','3 × 6–10'],['Flexiones','3 × 8–12'],['Peso muerto a una pierna sin carga','2 × 10 por pierna'],['Bird dog','2 × 10 por lado']],
+'Fuerza C':[['Sentadilla con pausa','3 × 12'],['Flexiones','3 × 8–12'],['Dominadas negativas o asistidas','3 × 3–5'],['Zancadas','2 × 10 por pierna'],['Plancha lateral','2 × 20–30 s por lado']],
+'Elíptica':[['Calentamiento suave','5 min'],['Ritmo moderado (puedes hablar en frases)','20–30 min'],['Enfriamiento','5 min']]
+};
+function renderExercises(){let type=$('workType').value;let list=routines[type]||[];$('exerciseList').innerHTML=list.length?'<h3>Guía de la sesión</h3>'+list.map((e,i)=>`<div class="exercise"><strong>${esc(e[0])}</strong><small>${esc(e[1])}</small><label class="checkline"><input type="checkbox" class="doneExercise" data-index="${i}"> Completado</label><label>Repeticiones / detalle<input class="exerciseDetail" data-index="${i}" placeholder="Opcional"></label></div>`).join(''):'<p class="muted">Registra cómo te fue en esta sesión de recuperación.</p>'}
+function saveWorkout(){let type=$('workType').value,checks=[...document.querySelectorAll('.doneExercise')];let exercises=(routines[type]||[]).map((e,i)=>({name:e[0],target:e[1],done:!!checks[i]?.checked,detail:document.querySelector(`.exerciseDetail[data-index="${i}"]`)?.value||''}));data.workouts.unshift({id:Date.now(),date:$('workDate').value,type,minutes:num('workMinutes'),effort:num('workEffort'),notes:$('workNotes').value,exercises});persist();$('workNotes').value='';$('workMinutes').value='';$('workEffort').value=''}
+function saveFood(){if(!$('foodName').value.trim()){alert('Escribe el nombre del alimento.');return}data.foods.push({id:Date.now(),date:$('foodDate').value,meal:$('meal').value,name:$('foodName').value.trim(),kcal:num('foodKcal'),protein:num('foodProtein'),fat:num('foodFat'),carbs:num('foodCarbs')});persist();['foodName','foodKcal','foodProtein','foodFat','foodCarbs'].forEach(id=>$(id).value='')}
+function saveMeasure(){if(!num('weight')&&!num('waist')){alert('Introduce al menos peso o cintura.');return}data.measures.push({id:Date.now(),date:$('measureDate').value,weight:num('weight')||null,waist:num('waist')||null,neck:num('neck')||null,notes:$('measureNotes').value});data.measures.sort((a,b)=>a.date.localeCompare(b.date));persist();['weight','waist','neck','measureNotes'].forEach(id=>$(id).value='')}
+function renderHistory(){$('workHistory').innerHTML=data.workouts.length?data.workouts.slice(0,20).map(w=>`<div class="exercise"><strong>${esc(w.date)} · ${esc(w.type)}</strong><small>${w.minutes||0} min · esfuerzo ${w.effort||'—'}/10 · ${(w.exercises||[]).filter(e=>e.done).length}/${(w.exercises||[]).length} ejercicios marcados</small>${w.notes?`<p>${esc(w.notes)}</p>`:''}<button class="danger" onclick="removeItem('workouts',${w.id})">Eliminar</button></div>`).join(''):'Aún no hay sesiones registradas.'}
+function renderFood(){let date=$('foodViewDate').value||today(),items=data.foods.filter(f=>f.date===date),sum=k=>items.reduce((a,f)=>a+(Number(f[k])||0),0);$('macroTotals').innerHTML=[['Calorías',sum('kcal').toFixed(0)+' / 2150 kcal'],['Proteína',sum('protein').toFixed(1)+' / 135 g'],['Grasas',sum('fat').toFixed(1)+' / 65 g'],['Carbohidratos',sum('carbs').toFixed(1)+' / 256 g']].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');$('foodHistory').innerHTML=items.length?'<table><tr><th>Comida</th><th>Alimento</th><th>kcal</th><th></th></tr>'+items.map(f=>`<tr><td>${esc(f.meal)}</td><td>${esc(f.name)}</td><td>${f.kcal}</td><td><button class="danger" onclick="removeItem('foods',${f.id})">×</button></td></tr>`).join('')+'</table>':'<p class="muted">No hay alimentos registrados para esta fecha.</p>'}
+function drawChart(){let c=$('weightChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#dce3ec';ctx.lineWidth=1;for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(45,y);ctx.lineTo(w-15,y);ctx.stroke()}let pts=data.measures.filter(m=>m.weight).slice(-20);if(!pts.length){ctx.fillStyle='#657086';ctx.font='20px sans-serif';ctx.fillText('Registra tu primer peso para ver la gráfica',55,145);return}let vals=pts.map(p=>p.weight),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;ctx.strokeStyle='#2367d1';ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>{let x=55+i*(w-90)/Math.max(1,pts.length-1),y=h-35-(p.weight-min)/(max-min)*(h-75);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.fillStyle='#2367d1';ctx.fillRect(x-4,y-4,8,8)});ctx.stroke();ctx.fillStyle='#526078';ctx.font='16px sans-serif';ctx.fillText(max.toFixed(1)+' kg',5,30);ctx.fillText(min.toFixed(1)+' kg',5,h-35)}
+function renderMeasures(){$('measureHistory').innerHTML=data.measures.slice().reverse().map(m=>`<div class="exercise"><strong>${esc(m.date)} · ${m.weight?m.weight+' kg':'sin peso'} · ${m.waist?m.waist+' cm cintura':'sin cintura'}</strong><small>${esc(m.notes||'')}</small><button class="danger" onclick="removeItem('measures',${m.id})">Eliminar</button></div>`).join('')||'<p class="muted">Sin mediciones todavía.</p>';drawChart()}
+function removeItem(group,id){if(confirm('¿Eliminar este registro?')){data[group]=data[group].filter(x=>x.id!==id);persist()}}
+window.removeItem=removeItem;
+function renderPlan(){let week=Number($('weekSelect').value)||1;$('weekInfo').innerHTML=`<h3>Semana ${week}</h3><p>${week<=2?'Adaptación: aprende la técnica, empieza conservador y evita llegar al fallo.':week<=4?'Volumen: intenta sumar repeticiones manteniendo buena técnica.':week<=8?'Progresión: aumenta gradualmente la dificultad o el control, sin subir todo a la vez.':'Consolidación: mantén la constancia y revisa peso, cintura, fuerza y resistencia.'}</p><p class="muted">Si una semana se siente demasiado exigente, repítela. La recuperación y la técnica tienen prioridad.</p>`}
+function renderHome(){let start=new Date();let done=new Set(data.workouts.map(w=>w.date)).size;let first=data.workouts.length?new Date(Math.min(...data.workouts.map(w=>new Date(w.date+'T12:00:00').getTime()))):new Date();let wk=data.workouts.length?Math.min(12,Math.max(1,Math.floor((new Date(today())-first)/604800000)+1)):1;$('weekNow').textContent=wk+' / 12';$('daysDone').textContent=done+' días registrados';let pct=Math.min(100,Math.round(done/60*100));$('programPercent').textContent=pct+'%';$('programBar').style.width=pct+'%';let m=data.measures.find(x=>x.weight);$('startWeight').textContent=(m?.weight||75)+' kg'}
+function renderAll(){renderHistory();renderFood();renderMeasures();renderHome();renderPlan()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));}));
+$('workType').addEventListener('change',renderExercises);$('saveWorkout').onclick=saveWorkout;$('saveFood').onclick=saveFood;$('saveMeasure').onclick=saveMeasure;$('foodViewDate').onchange=renderFood;
+for(let i=1;i<=12;i++)$('weekSelect').add(new Option('Semana '+i,i));$('weekSelect').onchange=renderPlan;$('prevWeek').onclick=()=>{$('weekSelect').value=Math.max(1,Number($('weekSelect').value)-1);renderPlan()};$('nextWeek').onclick=()=>{$('weekSelect').value=Math.min(12,Number($('weekSelect').value)+1);renderPlan()};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-tracker-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.workouts)||!Array.isArray(obj.foods)||!Array.isArray(obj.measures))throw Error();if(confirm('¿Reemplazar los registros actuales con esta copia?')){data=obj;persist();alert('Copia importada.')}}catch{alert('El archivo no parece ser una copia válida.')}e.target.value=''};
+$('clearData').onclick=()=>{if(confirm('¿Seguro? Esta acción no se puede deshacer.')){data={workouts:[],foods:[],measures:[]};persist()}};
+initDates();$('weekSelect').value='1';renderExercises();renderAll();
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
